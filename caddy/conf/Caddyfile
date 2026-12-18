@@ -31,7 +31,7 @@ share.vovavolkov.com {
 }
 # PRIVATE services (only Tailnet)
 *.vovavolkov.com {
-	bind 100.79.21.111
+	bind {$TAILSCALE_IP}
 
 	tls {
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}

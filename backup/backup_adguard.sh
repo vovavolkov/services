@@ -16,7 +16,7 @@
 set -euo pipefail
 
 BACKUP_DIR="${BACKUP_DIR:-/home/vova/backups}"
-MAX_BACKUPS="${MAX_BACKUPS:-3}"
+MAX_BACKUPS="${MAX_BACKUPS:-1}"
 ADGUARD_CONTAINER="${ADGUARD_CONTAINER:-adguardhome-adguardhome-1}"
 CONF_PATH="${CONF_PATH:-/opt/adguardhome/conf/AdGuardHome.yaml}"
 

@@ -82,8 +82,8 @@ services:
     tty: true
     stdin_open: true
     ports:
-      - "100.79.21.111:25565:25565"
-      - "100.79.21.111:25575:25575"
+      - "${TAILSCALE_IP:?run system/set-tailscale-ip.sh}:25565:25565"
+      - "${TAILSCALE_IP:?run system/set-tailscale-ip.sh}:25575:25575"
     environment:
       <<: *mc-env
     env_file: .env
