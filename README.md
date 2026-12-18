@@ -11,7 +11,7 @@ Docker Compose stacks for my homelab, a small Linux box (`vovaserver`) reachable
 | [readeck](readeck/) | Read-it-later and bookmark archive. | Tailnet |
 | [mealie](mealie/) | Recipe manager. | Tailnet |
 | [pingvin](pingvin/) | Self-hosted file sharing. | Public |
-| [mc-survival](mc-survival/) | Modded Fabric Minecraft server with a worldgen merge step and an RCON-aware backup side-car. | Tailnet |
+| [mc-survival](mc-survival/) (archived, not running) | Modded Fabric Minecraft server with a worldgen merge step and an RCON-aware backup side-car. | Tailnet |
 
 ## Layout
 

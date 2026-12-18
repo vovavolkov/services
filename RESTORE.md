@@ -34,7 +34,7 @@ rehearsal instead of the live service.
 | Syncthing `uni` folder | `backup/backup.sh` | cron, 03:00 Sunday | `uni-sync_YYYYMMDD.tar.gz` | newest 2 |
 | Syncthing `org`, `life` (encrypted) | `backup/backup.sh` | cron, 03:10 / 03:20 Sunday | `org-enc_YYYYMMDD.tar.gz`, `life-enc_YYYYMMDD.tar.gz` | newest 2 |
 | AdGuard Home settings | `backup/backup_adguard.sh` | cron, 03:30 on the 1st | `adguard_YYYYMMDD.yaml` + `.sha256` | newest 3 |
-| Minecraft survival world | `mc-backup` side-car in `mc-survival/docker-compose.yaml` | 04:00 daily, in-container cron | `mc-survival/mc-survival-YYYYMMDD-HHMMSS/` (directories) | newest 5 |
+| Minecraft survival world | `mc-backup` side-car in `mc-survival/docker-compose.yaml` | 04:00 daily, in-container cron | `mc-survival/mc-survival-YYYYMMDD-HHMMSS/` (directories) | newest 5. The stack is archived and not running, so no snapshots are being made |
 
 The backup scripts live in [`backup/`](backup/) and the restore scripts in
 [`restore/`](restore/), both in git, deliberately — they are what you need

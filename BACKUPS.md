@@ -11,7 +11,7 @@ Overview of the whole backup routine. Restore procedures are in [RESTORE.md](RES
 | Paperless-ngx | `backup/paperlessbackup.sh` (runs `document_exporter`, then `backup.sh` on the export dir) | `paperless_YYYYMMDD.tar.gz`, `paperless.checksum` |
 | Firefly III (MariaDB dump + uploads) | `backup/backup_firefly_docker.sh` | `fireflyiii_YYYYMMDD.tar.gz` + `.sha256` |
 | AdGuard Home settings (`AdGuardHome.yaml` from the `adguardhome_config` volume; query logs and stats in the work volume are not backed up) | `backup/backup_adguard.sh` | `adguard_YYYYMMDD.yaml` + `.sha256` (mode 600, contains the admin password hash) |
-| Minecraft survival world | `mc-backup` side-car in `mc-survival/docker-compose.yaml` (not cron) | `mc-survival/mc-survival-YYYYMMDD-HHMMSS/` (rsync directories), daily 04:00, newest 5 kept |
+| Minecraft survival world | `mc-backup` side-car in `mc-survival/docker-compose.yaml` (not cron) | `mc-survival/mc-survival-YYYYMMDD-HHMMSS/` (rsync directories), daily 04:00, newest 5 kept. The stack is archived and not running, so no snapshots are being made (the side-car only runs with the stack) |
 
 Archived Minecraft world: the world played with my girlfriend (vanilla, then Fabric 1.21.8; last played 24 Jan 2026) is kept permanently as `~/backups/archive/mc-gf-world-20260124.tar.gz` (+ `.sha256`). It is a ready-to-run package: `docker-compose.yaml` (itzg/minecraft-server pinned to the original Minecraft, Fabric and mod versions), a `README.md`, and `data/` (world, config, server.properties, whitelist). A verified copy is in `~/backups/archive/` on the Mac. `archive/` is never rotated by any script. Restore: extract anywhere with Docker and run `docker compose up -d`.
 
@@ -49,21 +49,24 @@ All on the server in `/home/vova/backups`.
 
 ## Mac pull (off-site copy)
 
-`/Users/vova/backups/copyBackups.sh` on the Mac, run from the Mac crontab:
+`/Users/vova/backups/copyBackups.sh` on the Mac, run by a launchd LaunchAgent (label `com.vova.copybackups`):
 
 ```
-0 5 * * 1 /Users/vova/backups/copyBackups.sh
+~/Library/LaunchAgents/com.vova.copybackups.plist
+StartCalendarInterval: Monday 05:00
+ProgramArguments: /bin/bash /Users/vova/backups/copyBackups.sh
+launchctl kickstart gui/$(id -u)/com.vova.copybackups   # run by hand
 ```
 
-Mondays 05:00. It connects by ssh to `vovaserver` as `vova`, picks the newest of each of these in `/home/vova/backups`, and rsyncs them to `~/backups` on the Mac:
+Mondays 05:00. Output is appended to `~/backups/copyBackups.log` on each run. After editing the plist, reload it with `launchctl bootout gui/$(id -u)/com.vova.copybackups` then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.vova.copybackups.plist`. The script connects by ssh to `vovaserver` as `vova`, picks the newest of each of these in `/home/vova/backups`, and rsyncs them to `~/backups` on the Mac:
 
 - `paperless_*.tar.gz` (Mac keeps newest 3)
 - `fireflyiii_*.tar.gz` (Mac keeps newest 3)
 - `uni-sync_*.tar.gz` (Mac keeps newest 3, about 1.1 GB each; Syncthing is sync not backup, so these protect against deletions spreading)
 - `adguard_*.yaml` plus its `.sha256` (Mac keeps newest 3)
-- the newest `mc-survival/mc-survival-YYYYMMDD-HHMMSS/` directory, rsynced with `--delete` into a single mirror directory `~/backups/mc-survival-latest/`, so the Mac holds exactly one Minecraft backup. If the server has no such directory, the step is skipped with a message.
+- the newest `mc-survival/mc-survival-YYYYMMDD-HHMMSS/` directory, rsynced with `--delete` into a single mirror directory `~/backups/mc-survival-latest/`, so the Mac holds exactly one Minecraft backup. If the server has no such directory, the step is skipped with a message. It currently skips, because the stack is archived and there is no snapshot.
 
-The script is Mac-only and is not in this repo. The Mac must be on and able to reach `vovaserver` at that time.
+The script and the plist are Mac-only and are not in this repo. If the Mac is asleep at 05:00, launchd runs the job when the Mac wakes. If the Mac is powered off, that week's run is skipped. The Mac must be able to reach `vovaserver` when it runs.
 
 The Minecraft side-car prunes to the newest 5 daily backups on the server; the Mac mirror always holds only the newest. The archived world is kept separately in `archive/`.
 
