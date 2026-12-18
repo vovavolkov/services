@@ -5,7 +5,6 @@ Base system config for the server (Ubuntu on a Hetzner VPS). The live files are 
 ## Files
 
 - `install.sh`: idempotent setup. Adds apt keys and repos (Docker, Tailscale, Syncthing), installs packages, deploys the configs below and the webhook files from `../webhook`, enables services, then prints the manual steps.
-- `cleanup-once.sh`: one-off cleanup after the 26.04 upgrade (old nginx, certbot, caddy, nodesource, stray units and dirs). Delete after running.
 - `apt/*.sources`: deb822 repo definitions, signed by keys in `/etc/apt/keyrings/`.
 - `mosquitto/tailnet.conf`: MQTT listeners on loopback and `tailscale0`, no IP hardcoded.
 - `mosquitto/override.conf`: systemd drop-in so mosquitto starts after Tailscale and retries on failure.
